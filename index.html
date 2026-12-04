@@ -133,7 +133,7 @@ details.pantry .items{padding:0}
 </nav>
 <main>
   <section class="panel" id="pick">
-    <div class="ph"><h2>Your recipes</h2><button class="btn main" id="newR">+ Add recipe</button></div>
+    <div class="ph"><h2>Your recipes</h2></div>
     <input class="search" id="q" type="search" placeholder="Search recipes or ingredients…" aria-label="Search recipes">
     <div class="filters">
       <button class="pill" id="fAll" aria-pressed="true">All</button>
@@ -399,7 +399,7 @@ const ingText = i => {
 function renderRecipes(){
   const q = $('q').value.trim().toLowerCase();
   if (!RECIPES.length){
-    $('rl').innerHTML = '<li class="blank">No recipes yet. Tap <b>+ Add recipe</b> and paste in the ingredients from one you like.</li>';
+    $('rl').innerHTML = '<li class="blank">No recipes yet.</li>';
     return;
   }
   const list = RECIPES.filter(r => (filter === 'all' || sel[r.t] != null) &&
@@ -410,8 +410,7 @@ function renderRecipes(){
     const lab = r.s ? `${val}<br>serv.` : `×${val}`;
     return `<li class="${on ? 'on' : ''}"><label><input type="checkbox" data-r="${idx}" ${on ? 'checked' : ''} aria-label="Add ${esc(r.t)} to the list"></label>
       <button type="button" class="rt" data-v="${idx}"><span>${esc(r.t)}</span><small>${r.s ? 'Serves ' + r.s : 'Scales by batch'} · ${r.i.length} ingredients${r.d && r.d.length ? ' · tap to view' : ''}</small></button>
-      ${on ? `<div class="step"><button type="button" data-d="-1" data-r="${idx}" aria-label="Fewer">−</button>${r.s > 1 ? `<button type="button" class="stepn" data-o="${idx}" title="Tap to switch between 1 serving and the original ${r.s}">${lab}</button>` : `<span>${lab}</span>`}<button type="button" data-d="1" data-r="${idx}" aria-label="More">+</button></div>` : ''}
-      <button type="button" class="mini" data-e="${idx}" aria-label="Edit ${esc(r.t)}">Edit</button></li>`;
+      ${on ? `<div class="step"><button type="button" data-d="-1" data-r="${idx}" aria-label="Fewer">−</button>${r.s > 1 ? `<button type="button" class="stepn" data-o="${idx}" title="Tap to switch between 1 serving and the original ${r.s}">${lab}</button>` : `<span>${lab}</span>`}<button type="button" data-d="1" data-r="${idx}" aria-label="More">+</button></div>` : ''}</li>`;
   }).join('') : '<li class="blank">No recipes match.</li>';
 }
 function renderList(){
@@ -467,7 +466,7 @@ function preview(){
   $('prev').innerHTML = lines.map(i => `<div><span>${i.q != null ? `<b>${esc(ingText(i))}</b> ` : ''}${esc(i.n)}</span><em>${esc(i.a)}</em></div>`).join('');
 }
 $('rIng').addEventListener('input', preview);
-$('newR').addEventListener('click', () => openEditor(null));
+
 $('cancelR').addEventListener('click', closeEditor);
 $('modal').addEventListener('click', ev => { if (ev.target === $('modal')) closeEditor(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('modal').classList.contains('open')) closeEditor(); });
@@ -555,8 +554,8 @@ function renderViewer(){
       ${r.s > 1 ? `<button type="button" class="mini" data-vo>${vServ === r.s ? 'Back to 1' : 'Use original (' + r.s + ')'}</button>` : ''}</div>
     <h3>Ingredients</h3><ul>${ing.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     ${scaled ? `<p class="note">Ingredient amounts are scaled for ${esc(lab)}, so some come out as small fractions (part of an egg, say). Round as you like. The directions, and lines like dressings, are not scaled.</p>` : ''}
-    <h3>Directions</h3>${dirHtml || '<p class="nodir">No directions saved for this recipe yet. Tap Edit to add them.</p>'}
-    <div class="foot"><button type="button" class="btn" data-vedit="${vIdx}">Edit</button><span style="flex:1"></span>
+    <h3>Directions</h3>${dirHtml || '<p class="nodir">No directions saved for this recipe.</p>'}
+    <div class="foot"><span style="flex:1"></span>
     <button type="button" class="btn" data-vclose>Close</button>
     <button type="button" class="btn main" data-vadd="${vIdx}">${on ? 'Remove from list' : 'Add to list'}</button></div>`;
 }
@@ -635,10 +634,7 @@ const setView = v => { document.body.dataset.view = v; $('tPick').setAttribute('
 $('tPick').addEventListener('click', () => setView('pick'));
 $('tList').addEventListener('click', () => setView('list'));
 
-setNote(); all();
-if (window.claude && window.claude.use){
-  window.claude.use('artifact').then(api => { if (api){ artifactApi = api; shared = true; setNote(); } }).catch(() => {});
-}
+all();
 window.__slg = {parseLine, RECIPES, sel, build, amount, all, scaleLine};
 }
 </script>
